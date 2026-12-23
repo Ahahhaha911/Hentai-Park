@@ -130,3 +130,14 @@ Web 备份默认包含模型连接设置和参数。导出模型 API 密钥需�
 ---
 
 [AGPL-3.0 · 许可证](LICENSE) · [第三方声明](docs/licenses/README.md) · [平台说明](docs/PLATFORMS.md)
+
+---
+
+## 關於此 Fork
+
+本倉庫為 [twobirdsfly/Hentai-Park](https://github.com/twobirdsfly/Hentai-Park) 的 Fork。
+
+- 原始專案：https://github.com/twobirdsfly/Hentai-Park
+- 授權：AGPL-3.0
+- 此分支主要修改：Windows 客戶端播放器改為自製控制列（細進度條 + 拖動預覽）
+
