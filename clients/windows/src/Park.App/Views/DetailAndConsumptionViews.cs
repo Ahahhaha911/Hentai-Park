@@ -1984,10 +1984,10 @@ public static class WorkDetailAndReadersViews
             CornerRadius = new CornerRadius(12),
             Child = playerElement,
         };
-        stageCol.Children.Add(videoFrame);
         // ===== Custom thin progress bar + controls =====
         var customHost = new Grid();
         customHost.Children.Add(videoFrame);
+        stageCol.Children.Add(customHost);
 
         var bar = new Grid
         {
