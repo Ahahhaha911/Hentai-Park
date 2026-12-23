@@ -2,6 +2,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -2003,15 +2004,15 @@ public static class WorkDetailAndReadersViews
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        var playBtn = new Button { Content = new FontIcon { Glyph = "\uE768", FontSize = 15 }, Background = new SolidColorBrush(Windows.UI.Colors.Transparent), Foreground = new SolidColorBrush(Windows.UI.Colors.White), Padding = new Thickness(6) };
-        var timeLbl = new TextBlock { Text = "00:00 / 00:00", Foreground = new SolidColorBrush(Windows.UI.Colors.White), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8,0,10,0), FontSize = 12 };
+        var playBtn = new Button { Content = new FontIcon { Glyph = "\uE768", FontSize = 15 }, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Foreground = new SolidColorBrush(Microsoft.UI.Colors.White), Padding = new Thickness(6) };
+        var timeLbl = new TextBlock { Text = "00:00 / 00:00", Foreground = new SolidColorBrush(Microsoft.UI.Colors.White), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8,0,10,0), FontSize = 12 };
         var seek = new Slider { Minimum = 0, Maximum = 100, VerticalAlignment = VerticalAlignment.Center };
         seek.Resources["SliderTrackHeight"] = 3.0;
         seek.Resources["SliderHorizontalThumbHeight"] = 10.0;
         seek.Resources["SliderHorizontalThumbWidth"] = 10.0;
-        var volBtn = new Button { Content = new FontIcon { Glyph = "\uE767", FontSize = 14 }, Background = new SolidColorBrush(Windows.UI.Colors.Transparent), Foreground = new SolidColorBrush(Windows.UI.Colors.White), Padding = new Thickness(6) };
-        var speedBtn = new Button { Content = "1.0x", Background = new SolidColorBrush(Windows.UI.Colors.Transparent), Foreground = new SolidColorBrush(Windows.UI.Colors.White), Padding = new Thickness(6), FontSize = 12 };
-        var fsBtn = new Button { Content = new FontIcon { Glyph = "\uE740", FontSize = 14 }, Background = new SolidColorBrush(Windows.UI.Colors.Transparent), Foreground = new SolidColorBrush(Windows.UI.Colors.White), Padding = new Thickness(6) };
+        var volBtn = new Button { Content = new FontIcon { Glyph = "\uE767", FontSize = 14 }, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Foreground = new SolidColorBrush(Microsoft.UI.Colors.White), Padding = new Thickness(6) };
+        var speedBtn = new Button { Content = "1.0x", Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Foreground = new SolidColorBrush(Microsoft.UI.Colors.White), Padding = new Thickness(6), FontSize = 12 };
+        var fsBtn = new Button { Content = new FontIcon { Glyph = "\uE740", FontSize = 14 }, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Foreground = new SolidColorBrush(Microsoft.UI.Colors.White), Padding = new Thickness(6) };
 
         Grid.SetColumn(playBtn, 0); Grid.SetColumn(timeLbl, 1); Grid.SetColumn(seek, 2);
         Grid.SetColumn(volBtn, 3); Grid.SetColumn(speedBtn, 4); Grid.SetColumn(fsBtn, 5);
@@ -2023,7 +2024,7 @@ public static class WorkDetailAndReadersViews
         var previewCard = new Border { Background = new SolidColorBrush(Windows.UI.Color.FromArgb(240, 28, 28, 28)), CornerRadius = new CornerRadius(4), Padding = new Thickness(4) };
         var previewStack = new StackPanel();
         var previewImg = new Image { Width = 140, Height = 78, Stretch = Stretch.UniformToFill };
-        var previewTime = new TextBlock { Foreground = new SolidColorBrush(Windows.UI.Colors.White), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,2,0,0) };
+        var previewTime = new TextBlock { Foreground = new SolidColorBrush(Microsoft.UI.Colors.White), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,2,0,0) };
         previewStack.Children.Add(previewImg); previewStack.Children.Add(previewTime);
         previewCard.Child = previewStack;
         preview.Child = previewCard;
@@ -2043,8 +2044,12 @@ public static class WorkDetailAndReadersViews
         bool seeking = false;
         playBtn.Click += (_, _) =>
         {
-            var s = audio.Player.PlaybackSession;
-            if (s.PlaybackState == Windows.Media.Playback.MediaPlaybackState.Playing) s.Pause(); else s.Play();
+            var player = audio.Player;
+            var session = player.PlaybackSession;
+            if (session.PlaybackState == Windows.Media.Playback.MediaPlaybackState.Playing)
+                player.Pause();
+            else
+                player.Play();
         };
 
         var uiTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
