@@ -1,1 +1,1 @@
-$(cat /tmp/DetailAndConsumptionViews.cs)
+PLACEHOLDER_WILL_REPLACE
