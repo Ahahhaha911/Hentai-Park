@@ -3,8 +3,8 @@
 
 ### 下載修改版（Windows）
 
-- **x64（一般電腦）**：[下載 distribution-windows-x64](https://github.com/Ahahhaha911/Hentai-Park/actions/runs/51389122206/artifacts/17687728265)
-- **arm64**：[下載 distribution-windows-arm64](https://github.com/Ahahhaha911/Hentai-Park/actions/runs/51389122206/artifacts/17687103460)
+- **x64（一般電腦）**：[下載 distribution-windows-x64](https://github.com/Ahahhaha911/Hentai-Park/actions/runs/51400548404/artifacts/17693531359)
+- **arm64**：[下載 distribution-windows-arm64](https://github.com/Ahahhaha911/Hentai-Park/actions/runs/51400548404/artifacts/17691728578)
 
 > 下載後解壓即可使用。
 
