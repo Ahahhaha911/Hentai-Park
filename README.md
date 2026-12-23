@@ -6,7 +6,19 @@
 - **x64（一般電腦）**：[下載 distribution-windows-x64](https://github.com/Ahahhaha911/Hentai-Park/actions/runs/51389122206/artifacts/17687728265)
 - **arm64**：[下載 distribution-windows-arm64](https://github.com/Ahahhaha911/Hentai-Park/actions/runs/51389122206/artifacts/17687103460)
 
-> 下載後解壓即可使用。此版本將播放器控制列改為自製細進度條 + 拖動預覽。
+> 下載後解壓即可使用。
+
+### 本次修改內容
+
+- **關掉內建控制列**：不再使用 WinUI 預設的 `MediaTransportControls`
+- **自製底部控制列**：
+  - 更細、更扁的進度條
+  - 播放 / 暫停按鈕
+  - 目前時間 / 總時間顯示
+  - 音量、倍速、全螢幕按鈕
+- **拖動預覽**：拖動進度條時，上方浮出小窗顯示時間
+- **自動隱藏**：滑鼠不動約 3 秒後控制列自動隱藏，移動或點擊再顯示
+
 
 ---
 
