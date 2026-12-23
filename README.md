@@ -1,3 +1,15 @@
+> **此為修改版（自製播放器控制列）**  
+> 原始專案：[twobirdsfly/Hentai-Park](https://github.com/twobirdsfly/Hentai-Park)（AGPL-3.0）
+
+### 下載修改版（Windows）
+
+- **x64（一般電腦）**：[下載 distribution-windows-x64](https://github.com/Ahahhaha911/Hentai-Park/actions/runs/51389122206/artifacts/17687728265)
+- **arm64**：[下載 distribution-windows-arm64](https://github.com/Ahahhaha911/Hentai-Park/actions/runs/51389122206/artifacts/17687103460)
+
+> 下載後解壓即可使用。此版本將播放器控制列改為自製細進度條 + 拖動預覽。
+
+---
+
 [简体中文](README.md) · [繁體中文](docs/i18n/zh-Hant/README.md) · [日本語](docs/i18n/ja/README.md) · [한국어](docs/i18n/ko/README.md) · [English](docs/i18n/en/README.md) · [Español](docs/i18n/es/README.md) · [Русский](docs/i18n/ru/README.md) · [العربية](docs/i18n/ar/README.md)
 
 <p align="center"><img src="docs/images/banner.svg" alt="HentaiPark · 18+" width="100%"></p>
@@ -130,4 +142,3 @@ Web 备份默认包含模型连接设置和参数。导出模型 API 密钥需�
 ---
 
 [AGPL-3.0 · 许可证](LICENSE) · [第三方声明](docs/licenses/README.md) · [平台说明](docs/PLATFORMS.md)
-<!-- trigger actions -->
