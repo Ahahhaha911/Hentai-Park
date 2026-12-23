@@ -1,3 +1,7 @@
+> **此為 Fork 版本**  
+> 原始專案：[twobirdsfly/Hentai-Park](https://github.com/twobirdsfly/Hentai-Park)（AGPL-3.0）  
+> 本分支修改：Windows 播放器改為自製控制列（細進度條 + 拖動預覽）
+
 [简体中文](README.md) · [繁體中文](docs/i18n/zh-Hant/README.md) · [日本語](docs/i18n/ja/README.md) · [한국어](docs/i18n/ko/README.md) · [English](docs/i18n/en/README.md) · [Español](docs/i18n/es/README.md) · [Русский](docs/i18n/ru/README.md) · [العربية](docs/i18n/ar/README.md)
 
 <p align="center"><img src="docs/images/banner.svg" alt="HentaiPark · 18+" width="100%"></p>
@@ -130,14 +134,3 @@ Web 备份默认包含模型连接设置和参数。导出模型 API 密钥需�
 ---
 
 [AGPL-3.0 · 许可证](LICENSE) · [第三方声明](docs/licenses/README.md) · [平台说明](docs/PLATFORMS.md)
-
----
-
-## 關於此 Fork
-
-本倉庫為 [twobirdsfly/Hentai-Park](https://github.com/twobirdsfly/Hentai-Park) 的 Fork。
-
-- 原始專案：https://github.com/twobirdsfly/Hentai-Park
-- 授權：AGPL-3.0
-- 此分支主要修改：Windows 客戶端播放器改為自製控制列（細進度條 + 拖動預覽）
-
