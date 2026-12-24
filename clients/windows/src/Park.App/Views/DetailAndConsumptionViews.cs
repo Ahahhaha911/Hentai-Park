@@ -1962,23 +1962,13 @@ public static class WorkDetailAndReadersViews
         var isLive = liveSource?.Manifest.Category == "live" && liveSource.Manifest.Capabilities.Videos;
         var playerElement = new MediaPlayerElement
         {
-            AreTransportControlsEnabled = true,
-            TransportControls = new MediaTransportControls
-            {
-                IsPlaybackRateButtonVisible = !isLive,
-                IsPlaybackRateEnabled = !isLive,
-                IsSeekBarVisible = !isLive,
-                IsSeekEnabled = !isLive,
-                IsFastForwardButtonVisible = false,
-                IsFastRewindButtonVisible = false
-            },
+            // 自製覆蓋層取代 WinUI 內建控制欄。
+            AreTransportControlsEnabled = false,
             AutoPlay = false,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch,
         };
 
-        playerElement.Resources["SliderHorizontalThumbWidth"] = 12.0;
-        playerElement.Resources["SliderHorizontalThumbHeight"] = 12.0;
         var audio = new DesktopAudio(playerElement, hostWindow);
         if (previousPlayback is { } prefs)
         {
@@ -1989,11 +1979,14 @@ public static class WorkDetailAndReadersViews
         uint? speedPointer = null;
         (double, bool, double) CapturePlayback() => (audio.Player.Volume, audio.Player.IsMuted,
             speedPointer == null ? audio.Player.PlaybackSession.PlaybackRate : savedPlaybackRate);
+        var stageGrid = new Grid();
+        stageGrid.Children.Add(playerElement);
+        CustomPlayerControls? controls = null;
         var videoFrame = new Border
         {
             Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0, 0, 0)),
             CornerRadius = new CornerRadius(12),
-            Child = playerElement,
+            Child = stageGrid,
         };
         stageCol.Children.Add(videoFrame);
 
@@ -2002,12 +1995,10 @@ public static class WorkDetailAndReadersViews
         playingTitle.MaxLines = 1;
         playingTitle.TextTrimming = TextTrimming.CharacterEllipsis;
 
-        var pipBtn = ParkKit.TonalButton(L.Tr("置顶画中画"), "\uE8A7", onClick: () => hostWindow.TogglePlayerOverlay(videoFrame));
         var epSidebar = new ScrollViewer();
         var theater = false;
         var episodes = detail.EffectiveChapters.ToList();
         var clean = isShort && videoOnly;
-        var theaterBtn = ParkKit.TonalButton(L.Tr("剧场宽屏"), "\uE740");
         var cleanBtn = ParkKit.TonalButton(L.Tr(clean ? "带信息" : "仅视频"));
         cleanBtn.Click += (_, _) =>
         {
@@ -2015,14 +2006,7 @@ public static class WorkDetailAndReadersViews
             ParkKit.SetTonalButtonLabel(cleanBtn, L.Tr(clean ? "带信息" : "仅视频"));
             ArrangeEpisodes();
         };
-        theaterBtn.Click += (_, _) =>
-        {
-            theater = !theater;
-            ArrangeEpisodes();
-        };
         if (isShort) controlsBar.Children.Add(cleanBtn);
-        controlsBar.Children.Add(pipBtn);
-        controlsBar.Children.Add(theaterBtn);
         controlsBar.Children.Add(playingTitle);
         Grid.SetRow(controlsBar, 1);
         stageCol.Children.Add(controlsBar);
@@ -2055,6 +2039,27 @@ public static class WorkDetailAndReadersViews
         if (isShort && episodeIndex >= 0 && episodeIndex + 1 < episodes.Count)
             audio.Player.MediaEnded += (_, _) => rootGrid.DispatcherQueue.TryEnqueue(() => _ = SelectEpisode(episodeIndex + 1, true));
         epSidebar.Content = ParkKit.RowGroupCard(L.Tr(detail.Item.MediaKind == "voice" ? "当前曲目" : "选集"), epRows);
+        controls = new CustomPlayerControls(
+            audio.Player,
+            isLive,
+            () =>
+            {
+                if (audio.Player.PlaybackSession.PlaybackState == Windows.Media.Playback.MediaPlaybackState.Playing)
+                    audio.Player.Pause();
+                else audio.Play();
+            },
+            episodeIndex >= 0 && episodeIndex + 1 < episodes.Count
+                ? () => _ = SelectEpisode(episodeIndex + 1)
+                : null,
+            detail.Item.Cover,
+            detail.Item.CoverBlurred,
+            () => { theater = !theater; ArrangeEpisodes(); },
+            () => hostWindow.TogglePlayerOverlay(videoFrame),
+            () => NativeWindowHelper.ToggleFullScreen(hostWindow));
+        stageGrid.Children.Add(controls);
+        controls.SetTheaterVisible(!clean && !isLive && episodes.Count >= 2);
+        controls.SetPipVisible(!clean && detail.Item.MediaKind != "voice");
+        videoFrame.PointerMoved += (_, _) => controls.NotifyActivity();
         rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         rootGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         void ArrangeEpisodes()
@@ -2062,8 +2067,8 @@ public static class WorkDetailAndReadersViews
             var narrow = rootGrid.ActualWidth < 840;
             var hideEpisodes = clean || theater || isLive || episodes.Count < 2;
             playingTitle.Visibility = clean ? Visibility.Collapsed : Visibility.Visible;
-            theaterBtn.Visibility = clean || isLive || episodes.Count < 2 ? Visibility.Collapsed : Visibility.Visible;
-            pipBtn.Visibility = clean || detail.Item.MediaKind == "voice" ? Visibility.Collapsed : Visibility.Visible;
+            controls?.SetTheaterVisible(!clean && !isLive && episodes.Count >= 2);
+            controls?.SetPipVisible(!clean && detail.Item.MediaKind != "voice");
             rootGrid.ColumnSpacing = narrow || hideEpisodes ? 0 : 18;
             rootGrid.ColumnDefinitions[1].Width = new GridLength(narrow || hideEpisodes ? 0 : 280);
             Grid.SetRow(epSidebar, narrow ? 1 : 0);
@@ -2075,8 +2080,7 @@ public static class WorkDetailAndReadersViews
         rootGrid.RefreshLabels = () =>
         {
             ParkKit.SetTonalButtonLabel(cleanBtn, L.Tr(clean ? "带信息" : "仅视频"));
-            ParkKit.SetTonalButtonLabel(pipBtn, L.Tr("置顶画中画"));
-            ParkKit.SetTonalButtonLabel(theaterBtn, L.Tr("剧场宽屏"));
+            controls?.RefreshLabels();
             epSidebar.Content = ParkKit.RowGroupCard(L.Tr(detail.Item.MediaKind == "voice" ? "当前曲目" : "选集"), epRows);
         };
         Grid.SetColumn(epSidebar, 1);
@@ -2092,7 +2096,7 @@ public static class WorkDetailAndReadersViews
         }
         rootGrid.PreviewKeyDown += (_, e) =>
         {
-            if (videoFrame.Child != playerElement || !AcceptsShortcut(hostWindow, e)) return;
+            if (videoFrame.Child != stageGrid || !AcceptsShortcut(hostWindow, e)) return;
             var mp = audio.Player;
             bool first = !e.KeyStatus.WasKeyDown;
             switch (e.Key)
@@ -2131,9 +2135,9 @@ public static class WorkDetailAndReadersViews
 
         bool OnPicture(object source)
         {
-            if (videoFrame.Child != playerElement || hostWindow.IsGated || !hostWindow.IsActiveWindow) return false;
+            if (videoFrame.Child != stageGrid || hostWindow.IsGated || !hostWindow.IsActiveWindow) return false;
             for (var node = source as DependencyObject; node != null && node != videoFrame; node = VisualTreeHelper.GetParent(node))
-                if (node is Microsoft.UI.Xaml.Controls.Primitives.ButtonBase or Slider or ComboBox or TextBox) return false;
+                if (node is CustomPlayerControls or Microsoft.UI.Xaml.Controls.Primitives.ButtonBase or Slider or ComboBox or TextBox) return false;
             return true;
         }
         long lastStep = 0;
@@ -2270,6 +2274,7 @@ public static class WorkDetailAndReadersViews
             hostWindow.Activated -= PlaybackWindowActivity;
             EndTemporarySpeed();
             SavePosition();
+            controls?.Dispose();
             audio.Dispose();
             // Revoking a native playback session can wait for outstanding network work.
             if (playback is { } old)
@@ -2305,7 +2310,7 @@ public static class WorkDetailAndReadersViews
                             retry.Click += (_, _) =>
                             {
                                 if (token.IsCancellationRequested || hostWindow.IsGated) return;
-                                videoFrame.Child = playerElement;
+                                videoFrame.Child = stageGrid;
                                 _ = StartPlayer();
                             };
                             videoFrame.Child = retry;
@@ -2322,6 +2327,7 @@ public static class WorkDetailAndReadersViews
                         return;
                     }
                     playback = session;
+                    controls?.SetPreviewSource(session.Address);
                     audio.Player.Source = MediaSource.CreateFromUri(session.Address);
                     rootGrid.Focus(FocusState.Programmatic);
                 })) session.Dispose();
@@ -2335,7 +2341,7 @@ public static class WorkDetailAndReadersViews
                     if (token.IsCancellationRequested) return;
                     if (VerificationView.Action(ex, verified =>
                     {
-                        videoFrame.Child = playerElement;
+                        videoFrame.Child = stageGrid;
                         return StartPlayer(verified);
                     }) is { } verify)
                     {
@@ -2348,7 +2354,7 @@ public static class WorkDetailAndReadersViews
                         var retry = ParkKit.PrimaryButton(L.Tr("重试"), "\uE72C", () =>
                         {
                             if (token.IsCancellationRequested || hostWindow.IsGated) return;
-                            videoFrame.Child = playerElement;
+                            videoFrame.Child = stageGrid;
                             _ = StartPlayer();
                         });
                         var failure = new StackPanel

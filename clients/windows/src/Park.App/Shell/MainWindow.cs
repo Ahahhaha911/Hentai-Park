@@ -1236,13 +1236,14 @@ public sealed class MainWindow : Window
             RestorePlayerLayout();
             return;
         }
-        if (frame.Child is not MediaPlayerElement player || !NativeWindowHelper.ToggleCompactOverlay(this)) return;
+        // 舞台 Grid 含播放器與自製 chrome，整組搬進畫中畫。
+        if (frame.Child is not Grid player || !NativeWindowHelper.ToggleCompactOverlay(this)) return;
         _videoFrame = frame;
         frame.Child = null;
         _compactPlayer = new Grid { Background = new SolidColorBrush(Microsoft.UI.Colors.Black) };
         _compactPlayer.Children.Add(player);
         var restore = ParkKit.TonalButton(L.Tr("退出画中画"), "\uE8A7", onClick: () => TogglePlayerOverlay(frame));
-        restore.HorizontalAlignment = HorizontalAlignment.Right;
+        restore.HorizontalAlignment = HorizontalAlignment.Left;
         restore.VerticalAlignment = VerticalAlignment.Top;
         restore.Margin = new Thickness(8);
         _compactPlayer.Children.Add(restore);
